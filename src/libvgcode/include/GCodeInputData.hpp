@@ -43,7 +43,7 @@ struct GCodeInputData
     //
     std::vector<uint8_t> layers_closed;
     //
-    // Whether a filament of the print alternates with another from layer to layer, as a mixed
+    // ORCA: whether a filament of the print alternates with another from layer to layer, as a mixed
     // filament does, so that the viewer looks for the color those layers make up from afar.
     //
     bool has_mixed_filaments{ false };
