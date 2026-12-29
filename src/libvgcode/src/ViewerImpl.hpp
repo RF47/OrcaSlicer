@@ -158,6 +158,7 @@ public:
     // ORCA: see VGCODE_DISTANT_LAYERS_GLSL
     bool is_smooth_distant_layers() const { return m_settings.smooth_distant_layers; }
     void set_smooth_distant_layers(bool value) { m_settings.smooth_distant_layers = value; }
+    bool bind_layer_heights(int texture_unit, Vec3& origin, Vec3& cell_size);
 
     bool is_spiral_vase_mode() const { return m_settings.spiral_vase_mode; }
 
@@ -609,6 +610,11 @@ private:
     //
     unsigned int m_distant_colors_buf_id{ 0 };
     unsigned int m_distant_colors_tex_id{ 0 };
+    // ORCA: made by the first call to bind_layer_heights()
+    unsigned int m_layer_heights_tex_id{ 0 };
+    size_t m_layer_heights_tex_size{ 0 };
+    Vec3 m_layer_heights_origin{ 0.0f, 0.0f, 0.0f };
+    Vec3 m_layer_heights_cell_size{ 0.0f, 0.0f, 0.0f };
     //
     // OpenGL buffers to store enabled segments
     //
