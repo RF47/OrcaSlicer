@@ -25,6 +25,9 @@
 #include "ViewRange.hpp"
 #include "Layers.hpp"
 #include "ExtrusionRoles.hpp"
+#ifndef ENABLE_OPENGL_ES
+#include "DistantColors.hpp"
+#endif // ENABLE_OPENGL_ES
 
 #include <string>
 #include <optional>
@@ -72,6 +75,9 @@ public:
     //
     void update_colors();
     void update_colors_texture();
+#ifndef ENABLE_OPENGL_ES
+    void update_distant_colors();
+#endif // ENABLE_OPENGL_ES
 
     //
     // Render the toolpaths
@@ -148,6 +154,10 @@ public:
     // ORCA: whether the filament colors keep their opacity, see get_vertex_alpha()
     bool is_translucent_filaments() const { return m_settings.translucent_filaments; }
     void set_translucent_filaments(bool value);
+
+    // ORCA: see VGCODE_DISTANT_LAYERS_GLSL
+    bool is_smooth_distant_layers() const { return m_settings.smooth_distant_layers; }
+    void set_smooth_distant_layers(bool value) { m_settings.smooth_distant_layers = value; }
 
     bool is_spiral_vase_mode() const { return m_settings.spiral_vase_mode; }
 
@@ -359,6 +369,12 @@ private:
 
     // Cache for the colors to reduce the need to recalculate colors of all the vertices.
     std::vector<ColorWithAlpha> m_vertices_colors;
+#ifndef ENABLE_OPENGL_ES
+    //
+    // ORCA: the colors the layers of the mixed filaments make up from afar
+    //
+    DistantColors m_distant_colors;
+#endif // ENABLE_OPENGL_ES
     // ORCA: the enabled segments list the translucent ones last, see update_enabled_entities().
     bool m_has_translucent_colors{ false };
     size_t m_enabled_translucent_segments_count{ 0 };
@@ -449,8 +465,12 @@ private:
         int saturation{ -1 };
         int light_top_dir{ -1 };
         int gloss{ -1 };
+        // ORCA: distant layers
+        int distant_viewport_height{ -1 };
+        int end_layers{ -1 };
         LayerColorsUniforms layer_colors;
 #ifndef ENABLE_OPENGL_ES
+        int distant_color_tex{ -1 };
         int oit_pass{ -1 };
         int opaque_depth{ -1 };
         int front_depth{ -1 };
@@ -585,6 +605,11 @@ private:
     unsigned int m_colors_buf_id{ 0 };
     unsigned int m_colors_tex_id{ 0 };
     //
+    // ORCA: OpenGL buffers to store the colors seen from afar, empty while they are those above
+    //
+    unsigned int m_distant_colors_buf_id{ 0 };
+    unsigned int m_distant_colors_tex_id{ 0 };
+    //
     // OpenGL buffers to store enabled segments
     //
     unsigned int m_enabled_segments_buf_id{ 0 };
@@ -613,6 +638,7 @@ private:
     size_t m_positions_tex_size{ 0 };
     size_t m_height_width_angle_tex_size{ 0 };
     size_t m_colors_tex_size{ 0 };
+    size_t m_distant_colors_tex_size{ 0 };
     size_t m_enabled_segments_tex_size{ 0 };
     size_t m_enabled_options_tex_size{ 0 };
     size_t m_enabled_segments_reduced_tex_size{ 0 };
